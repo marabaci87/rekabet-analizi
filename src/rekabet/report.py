@@ -15,7 +15,8 @@ def add_authorized_comparison(prices: pd.DataFrame) -> pd.DataFrame:
     if prices.empty:
         return prices.assign(yetkili_min_fiyat=None, yetkiliye_fark_yuzde=None, yetkiliden_ucuz=False)
     df = prices.copy()
-    auth_min = (df[df["yetkili_satici"] & df["son_fiyat"].notna()]
+    sure = df["eslesme"].isin(["barkod", "kod"]) if "eslesme" in df else True
+    auth_min = (df[sure & df["yetkili_satici"] & df["son_fiyat"].notna()]
                 .groupby(["conf_sku", "pazaryeri"])["son_fiyat"].min().rename("yetkili_min_fiyat"))
     df = df.drop(columns=[c for c in ["yetkili_min_fiyat"] if c in df]).join(auth_min, on=["conf_sku", "pazaryeri"])
     diff = df["son_fiyat"] - df["yetkili_min_fiyat"]
@@ -24,25 +25,28 @@ def add_authorized_comparison(prices: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+CERTAIN = {"barkod", "kod"}
+
+
 def summarize(prices: pd.DataFrame, models: pd.DataFrame) -> pd.DataFrame:
     """Model x pazaryeri özeti: buy-box, en düşük fiyat, yetkisiz/ucuz satıcı sayısı."""
     cols = ["conf_sku", "urun", "kategori", "referans_fiyat", "pazaryeri", "ilan_sayisi", "satici_sayisi",
             "buybox_satici", "buybox_fiyat", "buybox_yetkili", "en_dusuk_fiyat", "en_dusuk_satici",
             "en_dusuk_fark_yuzde", "yetkili_en_dusuk", "yetkisiz_satici_sayisi", "bizden_ucuz_satici_sayisi",
-            "yetkiliden_ucuz_satici_sayisi", "en_ucuz_yetkisiz_fark_yuzde", "durum"]
+            "yetkiliden_ucuz_satici_sayisi", "en_ucuz_yetkisiz_fark_yuzde", "olasi_ilan_sayisi", "durum"]
     if prices.empty:
         return pd.DataFrame(columns=cols)
     prices = add_authorized_comparison(prices)
     out = []
-    for (sku, mk), g in prices.groupby(["conf_sku", "pazaryeri"]):
-        g = g[g["son_fiyat"].notna()]
+    for (sku, mk), g_all in prices.groupby(["conf_sku", "pazaryeri"]):
+        # Uyarılar yalnızca kesin eşleşmelerden (barkod/kod) hesaplanır; isim eşleşmeleri ayrıca sayılır
+        g = g_all[g_all["eslesme"].isin(CERTAIN) & g_all["son_fiyat"].notna()]
         bb = g[g["buybox"]].sort_values("son_fiyat").head(1)
         low = g.sort_values("son_fiyat").head(1)
         auth = g[g["yetkili_satici"]]
-        ref = g["referans_fiyat"].iloc[0] if len(g) else None
         out.append({
-            "conf_sku": sku, "urun": g["urun"].iloc[0] if len(g) else "", "kategori": g["kategori"].iloc[0] if len(g) else "",
-            "referans_fiyat": ref, "pazaryeri": mk,
+            "conf_sku": sku, "urun": g_all["urun"].iloc[0], "kategori": g_all["kategori"].iloc[0],
+            "referans_fiyat": g_all["referans_fiyat"].iloc[0], "pazaryeri": mk,
             "ilan_sayisi": g["ilan_url"].nunique(), "satici_sayisi": g["satici"].nunique(),
             "buybox_satici": bb["satici"].iloc[0] if len(bb) else "",
             "buybox_fiyat": bb["son_fiyat"].iloc[0] if len(bb) else None,
@@ -56,7 +60,8 @@ def summarize(prices: pd.DataFrame, models: pd.DataFrame) -> pd.DataFrame:
             "yetkiliden_ucuz_satici_sayisi": g.loc[g["yetkiliden_ucuz"], "satici"].nunique(),
             "en_ucuz_yetkisiz_fark_yuzde": g.loc[g["yetkiliden_ucuz"], "yetkiliye_fark_yuzde"].min()
             if g["yetkiliden_ucuz"].any() else None,
-            "durum": "bulundu",
+            "olasi_ilan_sayisi": g_all.loc[~g_all["eslesme"].isin(CERTAIN), "ilan_url"].nunique(),
+            "durum": "bulundu" if len(g) else "sadece olasi eslesme",
         })
     summary = pd.DataFrame(out, columns=cols)
     # Hiç bulunamayan model x pazaryeri kombinasyonlarını da göster
@@ -75,8 +80,9 @@ def write_price_report(prices: pd.DataFrame, models: pd.DataFrame, log: pd.DataF
     path = out_dir / f"fiyat_raporu_{today}.xlsx"
     summary = summarize(prices, models)
     prices = add_authorized_comparison(prices)
-    risky = prices[prices["yetkiliden_ucuz"]] if not prices.empty else prices
-    below_feed = prices[(~prices["yetkili_satici"]) & (prices["bizden_ucuz"])] if not prices.empty else prices
+    certain = prices[prices["eslesme"].isin(CERTAIN)] if not prices.empty else prices
+    risky = certain[certain["yetkiliden_ucuz"]] if not certain.empty else certain
+    below_feed = certain[(~certain["yetkili_satici"]) & (certain["bizden_ucuz"])] if not certain.empty else certain
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         summary.to_excel(xw, sheet_name="Ozet", index=False)
         for name, df, sort_col, empty_msg in [

@@ -43,6 +43,37 @@ def is_candidate(row: dict, item: dict, min_score: float = 0.75) -> bool:
     return title_score(row.get("model", ""), "", text) >= min_score
 
 
+# Model adına eklendiğinde farklı bir ürünü gösteren kelimeler (bizim model adımızda yoksa eşleşmeyi reddeder)
+VARIANT_WORDS = {"vintage", "winterized", "winterize", "wrn", "gtx", "gore", "mid", "high", "hi", "crp", "crop",
+                 "double", "ltd", "platform", "stacked", "3p", "85", "pump", "slip", "sandal", "terlik", "bot"}
+GENDER_CONFLICT = {
+    "kadin": {"erkek", "cocuk", "kiz", "bebek"},
+    "erkek": {"kadin", "cocuk", "kiz", "bebek"},
+    "unisex": {"cocuk", "bebek"},
+}
+FEED_CODE = re.compile(r"0000000001\d{8}")
+
+
+def _name_conflict(row: dict, title: str) -> str | None:
+    """İsimle eşleşmede ürünün farklı olduğunu gösteren bir işaret varsa nedenini döndürür."""
+    t = normalize(title)
+    words = set(re.findall(r"[a-z0-9]+", t))
+    ours = set(model_tokens(row.get("model", "")))
+    extra = (VARIANT_WORDS & words) - ours
+    if extra:
+        return "farkli varyant: " + ",".join(sorted(extra))
+    gender = normalize(row.get("gender", "")).split()[0] if row.get("gender") else ""
+    if "cocuk" in normalize(row.get("gender", "")):
+        if not ({"cocuk", "kiz", "bebek"} & words):
+            return "cocuk urunu degil"
+    elif gender in GENDER_CONFLICT and GENDER_CONFLICT[gender] & words:
+        return "cinsiyet farkli"
+    codes = set(FEED_CODE.findall(title)) - {str(row.get("conf_sku", ""))}
+    if codes:
+        return "baska Reebok/FLO urun kodu"
+    return None
+
+
 def classify_match(row: dict, product: dict) -> tuple[str, float]:
     """Ürün sayfasını feed modeliyle karşılaştırır.
 
@@ -53,6 +84,11 @@ def classify_match(row: dict, product: dict) -> tuple[str, float]:
     if ours & theirs:
         return "barkod", 1.0
     if "reebok" not in normalize(f"{product.get('brand', '')} {product.get('title', '')}"):
+        return "yok", 0.0
+    title = f"{product.get('title', '')} {product.get('product_code', '')}"
+    if str(row.get("conf_sku", "")) and str(row.get("conf_sku")) in title:
+        return "kod", 0.95          # ilan başlığında/kodunda bizim FLO model kodumuz geçiyor
+    if _name_conflict(row, title):
         return "yok", 0.0
     score = title_score(row.get("model", ""), "", product.get("title", ""))
     color = normalize(row.get("color", ""))

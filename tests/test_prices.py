@@ -68,3 +68,23 @@ def test_no_authorized_seller_means_no_authorized_alert():
     rows = add_authorized_comparison(pd.DataFrame(build_rows(MODEL, "n11", "https://x", p, "barkod", 1.0, "d")))
     assert not rows["yetkiliden_ucuz"].any()
     assert rows["bizden_ucuz"].all()
+
+
+def test_name_match_rejects_other_variants_genders_and_codes():
+    m = {**MODEL, "model": "CLASSIC LEATHER", "gender": "Kadın", "conf_sku": "000000000101423679"}
+    base = {**PRODUCT, "barcodes": []}
+    ok = lambda t: classify_match(m, {**base, "title": t})[0]
+    assert ok("Reebok Classic Leather Kadın Beyaz Spor Ayakkabı") == "isim"
+    assert ok("Reebok CLASSIC LEATHER WINTERIZED WRN Beyaz") == "yok"
+    assert ok("Reebok Classıc Leather Erkek Beyaz Sneaker") == "yok"
+    assert ok("Reebok Classic Leather Beyaz Kadın Sneaker 000000000101424141") == "yok"
+    assert ok("Reebok Classic Leather Beyaz Kadın Sneaker 000000000101423679") == "kod"
+
+
+def test_alerts_use_only_certain_matches():
+    good = build_rows(MODEL, "trendyol", "https://a", PRODUCT, "barkod", 1.0, "d")
+    cheap = {**PRODUCT, "sellers": [{"seller": "X", "seller_id": "9", "list_price": 100, "final_price": 100, "is_buybox": False, "in_stock": True}]}
+    maybe = build_rows(MODEL, "trendyol", "https://b", cheap, "isim", 0.7, "d")
+    s = summarize(pd.DataFrame(good + maybe), pd.DataFrame([MODEL])).iloc[0]
+    assert s["yetkiliden_ucuz_satici_sayisi"] == 2 and s["olasi_ilan_sayisi"] == 1
+    assert s["en_dusuk_satici"] == "BOYNER"
