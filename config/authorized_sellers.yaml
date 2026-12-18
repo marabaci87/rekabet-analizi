@@ -1,0 +1,6 @@
+# Pazaryeri bazında yetkili satıcılar (büyük/küçük harf ve Türkçe karakter farkı yok sayılır).
+# Bu listede olmayan bir satıcı Reebok ürünü satıyorsa "yetkisiz satıcı" olarak işaretlenir.
+trendyol: [FLO, INSTREET, Reebok]
+hepsiburada: [FLO, INSTREET, Reebok]
+n11: [FLO, Instreet]
+amazon: []   # Amazon'da resmi satıcı yok: tüm satıcılar ayrıca raporlanır

@@ -1,0 +1,20 @@
+# Genel ayarlar
+feed:
+  url: https://www.reebok.com.tr/pub/media/tmp/main-products-with-stock.xml
+  # Referans fiyat: aşağıdaki alanlardan sıfırdan büyük olan EN DÜŞÜK değer alınır
+  price_fields: [web_price, app_price, price, special_price, app_special_price]
+
+# Hangi modeller çalıştırılacak: pilot1 (10), pilot2 (100) veya all
+scope: pilot1
+pilot_files:
+  pilot1: config/pilot1_models.csv
+  pilot2: config/pilot2_models.csv
+
+marketplaces: [trendyol, hepsiburada, n11, amazon]
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  images: data/images
+  outputs: outputs
+  logs: logs

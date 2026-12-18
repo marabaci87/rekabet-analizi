@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss><products>
+<item><descriptionTable><model>CLASSIC LEATHER</model></descriptionTable>
+<sku>000000101423679006</sku><confSku>000000000101423679</confSku><mpn/><barkod>4065418342780</barkod>
+<title>Reebok CLASSIC LEATHER Beyaz Kadın Sneaker</title>
+<image_link>https://example.com/a_d1.jpg</image_link><media_gallery1>https://example.com/a_d1.jpg</media_gallery1><media_gallery2>https://example.com/a_d2.jpg</media_gallery2>
+<web_price>5299.99</web_price><app_price>5199.99</app_price><price>5299.99</price><special_price>0</special_price><app_special_price>5299.99</app_special_price>
+<size>39</size><color>Beyaz</color><gender>Kadın</gender><season>2027 Yaz</season><breadcrumb>Ayakkabı&gt;Sneaker</breadcrumb><breadcrumb_end>Sneaker</breadcrumb_end>
+<is_in_stock>1</is_in_stock><qty>7</qty><order_count>4</order_count><favorite_count>3</favorite_count><url>https://example.com/p1</url></item>
+<item><descriptionTable><model>CLASSIC LEATHER</model></descriptionTable>
+<sku>000000101423679007</sku><confSku>000000000101423679</confSku><mpn/><barkod>4065418342797</barkod>
+<title>Reebok CLASSIC LEATHER Beyaz Kadın Sneaker</title><image_link>https://example.com/a_d1.jpg</image_link>
+<web_price>5299.99</web_price><app_price>5299.99</app_price><price>5299.99</price><special_price>4999.99</special_price><app_special_price>5299.99</app_special_price>
+<size>40</size><color>Beyaz</color><gender>Kadın</gender><season>2027 Yaz</season><breadcrumb>Ayakkabı&gt;Sneaker</breadcrumb><breadcrumb_end>Sneaker</breadcrumb_end>
+<is_in_stock>0</is_in_stock><qty>0</qty><order_count>4</order_count><favorite_count>3</favorite_count><url>https://example.com/p1</url></item>
+<item><descriptionTable><model>CLUB C REVENGE</model></descriptionTable>
+<sku>000000101553490001</sku><confSku>000000000101553490</confSku><mpn>GZ5163</mpn><barkod/>
+<title>Reebok CLUB C REVENGE Beyaz Unisex Sneaker</title><image_link>https://example.com/b_d1.jpg</image_link>
+<web_price>5499.99</web_price><app_price>5499.99</app_price><price>5499.99</price><special_price>5499.99</special_price><app_special_price>5499.99</app_special_price>
+<size>42</size><color>Beyaz</color><gender>Unisex</gender><season>2027 Kış</season><breadcrumb>Ayakkabı&gt;Sneaker</breadcrumb><breadcrumb_end>Sneaker</breadcrumb_end>
+<is_in_stock>1</is_in_stock><qty>14</qty><order_count>11</order_count><favorite_count>2</favorite_count><url>https://example.com/p2</url></item>
+</products></rss>

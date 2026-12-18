@@ -1,0 +1,15 @@
+# Benchmark rakip markalar. Yeni marka eklemek için listeye bir satır ekleyin.
+# aliases: pazaryerlerinde markanın görünebileceği farklı yazımlar
+brands:
+  - name: Nike
+    aliases: [nike]
+  - name: Adidas
+    aliases: [adidas, adidas originals]
+  - name: Puma
+    aliases: [puma]
+  - name: Skechers
+    aliases: [skechers]
+  - name: Inditex
+    aliases: [zara, pull&bear, pull & bear, stradivarius, massimo dutti, oysho]
+  - name: Bershka
+    aliases: [bershka]
