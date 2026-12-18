@@ -2,7 +2,7 @@ import pandas as pd
 
 from rekabet.match import classify_match, is_candidate, search_queries, title_score
 from rekabet.prices import build_rows
-from rekabet.report import summarize, write_price_report
+from rekabet.report import add_authorized_comparison, summarize, write_price_report
 
 MODEL = {"conf_sku": "000000000101553490", "title": "Reebok CLUB C REVENGE Beyaz Unisex Sneaker",
          "model": "CLUB C REVENGE", "color": "Beyaz", "category": "Ayakkabı>Sneaker",
@@ -56,5 +56,15 @@ def test_summary_and_excel(tmp_path):
     assert s.loc[MODEL["conf_sku"], "yetkisiz_satici_sayisi"] == 2
     assert s.loc[MODEL["conf_sku"], "yetkili_en_dusuk"] == 5499.99
     assert s.loc["999", "durum"] == "bulunamadi"
+    # Yetkili en düşük 5499.99: BOYNER ve Sporline ondan ucuz, Reebok yetkili olduğu için sayılmaz
+    assert s.loc[MODEL["conf_sku"], "yetkiliden_ucuz_satici_sayisi"] == 2
+    assert s.loc[MODEL["conf_sku"], "en_ucuz_yetkisiz_fark_yuzde"] == -54.5
     path = write_price_report(rows, models, pd.DataFrame([{"durum": "ok"}]), tmp_path, "2026-12-18")
     assert path.exists()
+
+
+def test_no_authorized_seller_means_no_authorized_alert():
+    p = {**PRODUCT, "sellers": [s for s in PRODUCT["sellers"] if s["seller"] != "Reebok"]}
+    rows = add_authorized_comparison(pd.DataFrame(build_rows(MODEL, "n11", "https://x", p, "barkod", 1.0, "d")))
+    assert not rows["yetkiliden_ucuz"].any()
+    assert rows["bizden_ucuz"].all()

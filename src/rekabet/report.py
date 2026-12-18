@@ -6,14 +6,33 @@ from pathlib import Path
 import pandas as pd
 
 
+def add_authorized_comparison(prices: pd.DataFrame) -> pd.DataFrame:
+    """Her satıra, aynı model ve pazaryerindeki yetkili satıcıların en düşük fiyatını ve ona göre farkı ekler.
+
+    'bizden_ucuz' feed referans fiyatına göre, 'yetkiliden_ucuz' ise yetkili satıcıların o pazaryerindeki
+    en düşük fiyatına göre hesaplanır (yalnızca yetkisiz satıcılar için işaretlenir).
+    """
+    if prices.empty:
+        return prices.assign(yetkili_min_fiyat=None, yetkiliye_fark_yuzde=None, yetkiliden_ucuz=False)
+    df = prices.copy()
+    auth_min = (df[df["yetkili_satici"] & df["son_fiyat"].notna()]
+                .groupby(["conf_sku", "pazaryeri"])["son_fiyat"].min().rename("yetkili_min_fiyat"))
+    df = df.drop(columns=[c for c in ["yetkili_min_fiyat"] if c in df]).join(auth_min, on=["conf_sku", "pazaryeri"])
+    diff = df["son_fiyat"] - df["yetkili_min_fiyat"]
+    df["yetkiliye_fark_yuzde"] = (100 * diff / df["yetkili_min_fiyat"]).round(1)
+    df["yetkiliden_ucuz"] = (~df["yetkili_satici"]) & diff.lt(0).fillna(False)
+    return df
+
+
 def summarize(prices: pd.DataFrame, models: pd.DataFrame) -> pd.DataFrame:
     """Model x pazaryeri özeti: buy-box, en düşük fiyat, yetkisiz/ucuz satıcı sayısı."""
     cols = ["conf_sku", "urun", "kategori", "referans_fiyat", "pazaryeri", "ilan_sayisi", "satici_sayisi",
             "buybox_satici", "buybox_fiyat", "buybox_yetkili", "en_dusuk_fiyat", "en_dusuk_satici",
             "en_dusuk_fark_yuzde", "yetkili_en_dusuk", "yetkisiz_satici_sayisi", "bizden_ucuz_satici_sayisi",
-            "durum"]
+            "yetkiliden_ucuz_satici_sayisi", "en_ucuz_yetkisiz_fark_yuzde", "durum"]
     if prices.empty:
         return pd.DataFrame(columns=cols)
+    prices = add_authorized_comparison(prices)
     out = []
     for (sku, mk), g in prices.groupby(["conf_sku", "pazaryeri"]):
         g = g[g["son_fiyat"].notna()]
@@ -34,6 +53,9 @@ def summarize(prices: pd.DataFrame, models: pd.DataFrame) -> pd.DataFrame:
             "yetkili_en_dusuk": auth["son_fiyat"].min() if len(auth) else None,
             "yetkisiz_satici_sayisi": g.loc[~g["yetkili_satici"], "satici"].nunique(),
             "bizden_ucuz_satici_sayisi": g.loc[g["bizden_ucuz"], "satici"].nunique(),
+            "yetkiliden_ucuz_satici_sayisi": g.loc[g["yetkiliden_ucuz"], "satici"].nunique(),
+            "en_ucuz_yetkisiz_fark_yuzde": g.loc[g["yetkiliden_ucuz"], "yetkiliye_fark_yuzde"].min()
+            if g["yetkiliden_ucuz"].any() else None,
             "durum": "bulundu",
         })
     summary = pd.DataFrame(out, columns=cols)
@@ -52,11 +74,17 @@ def write_price_report(prices: pd.DataFrame, models: pd.DataFrame, log: pd.DataF
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"fiyat_raporu_{today}.xlsx"
     summary = summarize(prices, models)
-    risky = prices[(~prices["yetkili_satici"]) & (prices["bizden_ucuz"])] if not prices.empty else prices
+    prices = add_authorized_comparison(prices)
+    risky = prices[prices["yetkiliden_ucuz"]] if not prices.empty else prices
+    below_feed = prices[(~prices["yetkili_satici"]) & (prices["bizden_ucuz"])] if not prices.empty else prices
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         summary.to_excel(xw, sheet_name="Ozet", index=False)
-        risky.sort_values("fark_yuzde").to_excel(xw, sheet_name="Yetkisiz ve Ucuz", index=False) if not risky.empty \
-            else pd.DataFrame({"bilgi": ["Bizden ucuz yetkisiz satıcı bulunmadı"]}).to_excel(xw, sheet_name="Yetkisiz ve Ucuz", index=False)
+        for name, df, sort_col, empty_msg in [
+            ("Yetkiliden Ucuz", risky, "yetkiliye_fark_yuzde", "Yetkili satıcılardan ucuz satan yetkisiz satıcı yok"),
+            ("Feed Fiyatindan Ucuz", below_feed, "fark_yuzde", "Feed fiyatının altında satan yetkisiz satıcı yok"),
+        ]:
+            (df.sort_values(sort_col) if not df.empty else pd.DataFrame({"bilgi": [empty_msg]})).to_excel(
+                xw, sheet_name=name, index=False)
         prices.to_excel(xw, sheet_name="Tum Saticilar", index=False)
         log.to_excel(xw, sheet_name="Tarama Kaydi", index=False)
         for ws in xw.book.worksheets:
@@ -66,3 +94,25 @@ def write_price_report(prices: pd.DataFrame, models: pd.DataFrame, log: pd.DataF
                 width = max(len(str(c.value or "")) for c in list(col)[:200])
                 ws.column_dimensions[col[0].column_letter].width = min(max(10, width + 2), 60)
     return path
+
+
+def main() -> None:
+    """Son taramadan (data/processed/prices_latest.csv) raporu yeniden üretir; tarama yapmaz."""
+    import datetime as dt
+
+    from rekabet.config import ROOT, load_settings
+
+    settings = load_settings()
+    proc = ROOT / settings["paths"]["processed"]
+    prices = pd.read_csv(proc / "prices_latest.csv", dtype={"conf_sku": str})
+    for col in ["buybox", "yetkili_satici", "bizden_ucuz"]:
+        prices[col] = prices[col].astype(str).str.lower().eq("true")
+    models = pd.read_csv(proc / "scope_models.csv", dtype={"conf_sku": str}).fillna("")
+    today = str(prices["tarih"].iloc[0]) if len(prices) else dt.date.today().isoformat()
+    log_path = ROOT / settings["paths"]["logs"] / f"prices_{today}.csv"
+    log = pd.read_csv(log_path) if log_path.exists() else pd.DataFrame()
+    print(write_price_report(prices, models, log, ROOT / settings["paths"]["outputs"], today))
+
+
+if __name__ == "__main__":
+    main()
