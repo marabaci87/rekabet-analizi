@@ -42,6 +42,11 @@ class ClipEmbedder:
     """Görselleri normalize edilmiş vektörlere çevirir."""
 
     def __init__(self, model_name: str = MODEL_NAME):
+        import os
+
+        # transformers 5.x isteğe bağlı "kernels" (GPU) paketini yüklemeye çalışıyor; Windows Akıllı Uygulama
+        # Denetimi bu paketin DLL'ini engelleyebildiği için kapatıyoruz (CPU'da gerekmiyor).
+        os.environ.setdefault("USE_HUB_KERNELS", "NO")
         import torch
         from transformers import CLIPModel, CLIPProcessor
 
@@ -61,8 +66,11 @@ class ClipEmbedder:
             with self.torch.no_grad():
                 inputs = self.processor(images=imgs, return_tensors="pt")
                 feats = self.model.get_image_features(**inputs)
+            if not hasattr(feats, "numpy"):  # transformers 5.x bir çıktı nesnesi döndürüyor
+                feats = feats.pooler_output
             out.append(feats.numpy())
         vecs = np.vstack(out) if out else np.zeros((0, 512))
+        vecs = vecs.astype(float)
         return vecs / np.clip(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-9, None)
 
 
@@ -84,3 +92,30 @@ def top_k(query: np.ndarray, pool: np.ndarray, k: int = 5) -> list[tuple[int, fl
     sims = pool @ query
     order = np.argsort(-sims)[:k]
     return [(int(i), float(sims[i])) for i in order]
+
+
+# Ürün adlarındaki renk kelimeleri (Türkçe + İngilizce) -> ana renk
+COLORS = {
+    "siyah": "siyah", "black": "siyah", "beyaz": "beyaz", "white": "beyaz", "ekru": "beyaz", "krem": "bej",
+    "bej": "bej", "beige": "bej", "gri": "gri", "grey": "gri", "gray": "gri", "antrasit": "gri", "lacivert": "lacivert",
+    "navy": "lacivert", "mavi": "mavi", "blue": "mavi", "kirmizi": "kirmizi", "red": "kirmizi", "yesil": "yesil",
+    "green": "yesil", "haki": "yesil", "pembe": "pembe", "pink": "pembe", "mor": "mor", "purple": "mor",
+    "sari": "sari", "yellow": "sari", "turuncu": "turuncu", "orange": "turuncu", "kahverengi": "kahverengi",
+    "brown": "kahverengi", "bordo": "bordo", "vizon": "bej",
+}
+
+
+def colors_in(text: str) -> set[str]:
+    import re
+
+    from rekabet.config import normalize
+
+    return {COLORS[w] for w in re.findall(r"[a-z]+", normalize(text)) if w in COLORS}
+
+
+def color_penalty(our_color: str, rival_name: str, penalty: float = 0.05) -> float:
+    """Rakip ürün adında renk geçiyor ve hiçbiri bizim renkle tutmuyorsa ceza puanı; renk yoksa ceza yok."""
+    ours, theirs = colors_in(our_color), colors_in(rival_name)
+    if not ours or not theirs or ours & theirs:
+        return 0.0
+    return penalty

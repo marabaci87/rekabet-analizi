@@ -91,16 +91,23 @@ def collect(browser, models: pd.DataFrame, markets: list[str], top_n: int, today
     return pd.DataFrame(rows)
 
 
-def compute_similarity(models: pd.DataFrame, pool: pd.DataFrame, top_k: int, min_score: float, img_dir) -> pd.DataFrame:
-    from rekabet.similarity import ClipEmbedder, download_image
+def compute_similarity(models: pd.DataFrame, pool: pd.DataFrame, top_k: int, min_score: float, img_dir,
+                       max_own_images: int = 4) -> pd.DataFrame:
+    """Her rakip görselini Reebok modelinin feed'deki görsellerinin (en fazla 4) her biriyle karşılaştırır ve en
+    yüksek benzerliği alır; böylece yakın plan detay fotoğrafı yüzünden sonuç bozulmaz. Rakip adında farklı bir
+    renk geçiyorsa küçük bir ceza puanı düşülür."""
+    from rekabet.similarity import ClipEmbedder, color_penalty, download_image
 
     pool = pool.copy()
     pool["img_path"] = [download_image(u, img_dir / "rakip") for u in pool["rakip_gorsel"].fillna("")]
     models = models.copy()
-    models["img_url"] = models["images"].fillna("").str.split("|").str[0]
-    models["img_path"] = [download_image(u, img_dir / "reebok") for u in models["img_url"]]
+    own_urls = [[u for u in str(x or "").split("|") if u][:max_own_images] for x in models["images"]]
+    models["img_url"] = [u[0] if u else "" for u in own_urls]
+    models["img_paths"] = [[p for p in (download_image(u, img_dir / "reebok") for u in urls) if p] for urls in own_urls]
+    models["img_path"] = [ps[0] if ps else None for ps in models["img_paths"]]
 
-    uniq = sorted({p for p in pool["img_path"].dropna()} | {p for p in models["img_path"].dropna()}, key=str)
+    own_all = {p for ps in models["img_paths"] for p in ps}
+    uniq = sorted({p for p in pool["img_path"].dropna()} | own_all, key=str)
     print(f"{len(uniq)} görsel için benzerlik vektörü hesaplanıyor...")
     emb = ClipEmbedder()
     vecs = dict(zip(uniq, emb.embed(uniq))) if uniq else {}
@@ -109,10 +116,12 @@ def compute_similarity(models: pd.DataFrame, pool: pd.DataFrame, top_k: int, min
     for m in models.to_dict("records"):
         cand = pool[(pool["conf_sku"] == m["conf_sku"]) & pool["img_path"].notna()]
         cand = cand.drop_duplicates(subset=["rakip_url"])
-        if m["img_path"] is None or cand.empty:
+        if not m["img_paths"] or cand.empty:
             continue
-        q = vecs[m["img_path"]]
-        cand = cand.assign(benzerlik=[float(vecs[p] @ q) for p in cand["img_path"]])
+        own = [vecs[p] for p in m["img_paths"]]
+        raw = [max(float(vecs[p] @ q) for q in own) for p in cand["img_path"]]
+        pen = [color_penalty(m.get("color", ""), name or "") for name in cand["rakip_urun"]]
+        cand = cand.assign(gorsel_benzerlik=raw, renk_cezasi=pen, benzerlik=[r - c for r, c in zip(raw, pen)])
         cand = cand[cand["benzerlik"] >= min_score].sort_values("benzerlik", ascending=False)
         ref = m.get("ref_price") or None
         for rank, r in enumerate(cand.to_dict("records"), 1):
@@ -121,6 +130,7 @@ def compute_similarity(models: pd.DataFrame, pool: pd.DataFrame, top_k: int, min
                 "conf_sku": m["conf_sku"], "urun": m["title"], "kategori": m.get("category"),
                 "referans_fiyat": ref, "reebok_gorsel": m["img_url"],
                 "benzerlik_sirasi": rank, "benzerlik": round(r["benzerlik"], 3),
+                "gorsel_benzerlik": round(r["gorsel_benzerlik"], 3), "renk_cezasi": r["renk_cezasi"],
                 "pazaryeri": r["pazaryeri"], "rakip_marka": r["rakip_marka"], "rakip_urun": r["rakip_urun"],
                 "rakip_fiyat": price,
                 "fiyat_farki_yuzde": round(100 * (price - ref) / ref, 1) if (price and ref) else None,
