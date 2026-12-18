@@ -10,7 +10,8 @@ pilot_files:
   pilot1: config/pilot1_models.csv
   pilot2: config/pilot2_models.csv
 
-marketplaces: [trendyol, hepsiburada, n11, amazon]
+# Amazon şimdilik kapalı: otomatik erişime izin vermiyor (bkz. README)
+marketplaces: [trendyol, hepsiburada, n11]
 
 paths:
   raw: data/raw

@@ -24,9 +24,20 @@ Sonuçlar filtrelenebilir bir dashboard ve Excel olarak `outputs/` klasörüne y
 
 ## Çalıştırma (Windows)
 `calistir.bat` dosyasına çift tıklayın. İlk çalıştırmada gerekli Python paketleri kurulur.
+Tarama sırasında bilgisayarınızda ayrı bir Chrome penceresi açılır; kapatmayın. Bir site güvenlik
+doğrulaması (captcha) gösterirse pencerede siz çözebilirsiniz, 90 saniye içinde çözülmezse o sayfa atlanır
+ve raporun "Tarama Kaydi" sayfasında `blocked` olarak görünür.
+
+Tek tek çalıştırmak için (klasörde, `.venv\Scripts\activate` sonrası, `set PYTHONPATH=src`):
+- `python -m rekabet.feed` — feed'i indirir, kapsamdaki modelleri seçer
+- `python -m rekabet.prices` — pazaryeri taraması (`--marketplace trendyol --limit 2` ile deneme)
+
+## Amazon
+Amazon.com.tr otomatik sayfa erişimine izin vermediği için şimdilik kapsam dışında. Resmi yol Amazon'un
+ürün API'leri (Product Advertising API / SP-API); pilot sonrası değerlendirilecek.
 
 ## Adımlar
 1. Feed okuma ve pilot seçimi — `python -m rekabet.feed`  ✅
-2. Pazaryeri fiyat/satıcı taraması — yakında
+2. Pazaryeri fiyat/satıcı taraması — `python -m rekabet.prices` (Trendyol, Hepsiburada, N11)  ✅
 3. Görsel benzerlik — yakında
 4. Dashboard ve Excel — yakında
