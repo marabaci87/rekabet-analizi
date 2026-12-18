@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reebok pazaryeri rekabet analizi · Pilot 1</title>
+<meta name="claude:search" content="Reebok ürünlerinin Trendyol, Hepsiburada ve N11'deki fiyat, satıcı ve buy-box durumunu gösteren pilot rekabet raporu. Okuyucu yetkili fiyatın altında satan satıcıları, model bazında buy-box sahiplerini ve rakip markaların görsel olarak en benzer çok satanlarını inceler ve yorum bırakır. Beyaz zeminli, sarı vurgulu, tablo ve ürün görseli kartlarından oluşan bir denetim raporu görünümündedir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6573,#9aa5b1);--line:light-dark(#e3e6ea,#2a313a);--soft:light-dark(#f4f6f8,#171d23);--slab:#ffd84a;--slabink:#101418;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3a1d1a);--ok:light-dark(#127a43,#6fd69c);--okbg:light-dark(#e6f5ec,#15301f);--warn:light-dark(#8a5a00,#f3c55a);--warnbg:light-dark(#fff4d1,#33290f);--acc:light-dark(#1b4fd1,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 10px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 14px;font-weight:800;max-width:22ch}
+.lede{max-width:68ch;margin:0 0 20px;font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;padding:8px 0 28px;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.chart h2,.sec h2{font-size:20px;line-height:1.25;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{background:var(--soft);border-radius:4px;height:26px;position:relative}
+.bar .fl{position:absolute;inset:0 auto 0 0;background:var(--bad);border-radius:4px}
+.bar .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.bar .lb b{display:block}.bar .lb span{color:var(--mut);font-size:13px}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 4.2em}.bar .lb{grid-column:1/-1}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig{padding:16px;border:1px solid var(--line);border-radius:10px}
+.fig.key{background:var(--slab);color:var(--slabink);border-color:var(--slab)}
+.fig .n{font-size:38px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.fig .l{font-size:14px;margin-top:6px}
+.fig.key .l{color:var(--slabink)}
+.fig:not(.key) .l{color:var(--mut)}
+.ask{margin:24px 0 0;padding:16px 18px;border-left:4px solid var(--slab);background:var(--soft);border-radius:0 8px 8px 0}
+.ask h3{margin:0 0 6px;font-size:16px}.ask ol{margin:0;padding-left:20px}.ask li{margin:2px 0}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:6px 0}
+nav.toc a{flex:none;padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft)}
+@media(max-width:900px){nav.toc{position:static}}
+.sec{padding:32px 0;border-bottom:1px solid var(--line)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.bar2 .sp{flex:1}
+select{max-width:100%}.bar2 label{display:flex;gap:6px;align-items:center;max-width:100%}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+label.ck input{width:20px;height:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.no{background:var(--badbg);color:var(--bad)}.wa{background:var(--warnbg);color:var(--warn)}
+.red{color:var(--bad);font-weight:700}
+.mdl{display:flex;gap:10px;align-items:center}
+.mdl img{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;flex:none}
+.m-mut{color:var(--mut);font-size:13px}
+.bb b{display:block}
+.sim{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.sim:first-of-type{border-top:0}
+@media(max-width:640px){.sim{grid-template-columns:minmax(0,1fr)}}
+.ours img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:3px solid var(--slab);border-radius:10px}
+.ours b{display:block;margin-top:8px}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rc{display:block;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;color:inherit;text-decoration:none}
+.rc:hover{border-color:var(--ink)}
+.rc img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px;display:block}
+.rc .t{margin:6px 0 4px;line-height:1.3;height:2.6em;overflow:hidden}
+.rc .sc{font-weight:800;font-size:15px}
+.noimg{width:100%;aspect-ratio:1;background:var(--soft);border-radius:6px;display:grid;place-items:center;color:var(--mut);font-size:12px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.meth div{font-size:15px}.meth h3{font-size:16px;margin:0 0 4px}
+footer{padding:24px 0 40px;color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}td.n{text-align:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="wrap">
+<header>
+  <p class="kick" id="kick">Reebok · Pazaryeri rekabet analizi · Pilot 1</p>
+  <h1 id="title">Club C Revenge üç pazaryerinde de yetkisiz satıcıların elinde</h1>
+  <p class="lede" id="lede">Veriler yükleniyor…</p>
+</header>
+<section class="top" id="ozet">
+  <div class="chart" id="chart">
+    <h2>Yetkili satıcı fiyatının en çok altına inilen ilanlar</h2>
+    <p class="sub">Barkodla doğrulanmış ilanlarda, yetkisiz satıcının fiyatının aynı pazaryerindeki en düşük yetkili satıcı fiyatına göre farkı.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div>
+    <div class="figs" id="figs"></div>
+    <div class="ask" id="ask">
+      <h3>Yorumunuzu bekleyen sorular</h3>
+      <ol>
+        <li>Yetkili satıcı listesi (FLO, İnstreet, Reebok; N11'de FLO ve İnstreet) eksiksiz mi?</li>
+        <li>Hangi uyarı sizin için öncelikli: feed fiyatının altı mı, yetkili satıcının altı mı?</li>
+        <li>Benzer rakip eşleşmeleri ürün ekibinin bakışıyla mantıklı mı?</li>
+        <li>100 modellik ikinci pilotta hangi kategoriler olmalı?</li>
+      </ol>
+      <p class="m-mut" style="margin:8px 0 0">Herhangi bir bölüme, satıra veya karta sayfanın Yorum düğmesiyle not bırakabilirsiniz.</p>
+    </div>
+  </div>
+</section>
+</div>
+<nav class="toc" aria-label="Bölümler"><div class="wrap scroll">
+  <a href="#durum">Model ve buy-box</a><a href="#saticilar">Ucuz satan satıcılar</a><a href="#benzer">Benzer rakipler</a><a href="#olasi">Olası eşleşmeler</a><a href="#yontem">Yöntem ve sınırlar</a>
+</div></nav>
+<div class="wrap">
+<section class="sec" id="durum">
+  <h2>Her modelde buy-box kimde?</h2>
+  <p class="sub">Yeşil: buy-box yetkili satıcıda. Kırmızı: yetkisiz satıcıda. Altında yetkili fiyatın altında satan yetkisiz satıcı sayısı ve en düşük yetkili fiyat.</p>
+  <div class="bar2"><span class="sp"></span><button class="xls" data-t="durum" hidden>Excel'e aktar</button></div>
+  <div class="scroll"><table id="tDurum"></table></div>
+</section>
+<section class="sec" id="saticilar">
+  <h2 id="hSat">Yetkili fiyatın altında satan satıcılar</h2>
+  <p class="sub">Yalnızca barkodu feed ile birebir eşleşen ilanlar. "Feed'e fark", reebok.com.tr feed'indeki en düşük fiyata göredir.</p>
+  <div class="bar2">
+    <label>Pazaryeri <select id="fMk"><option value="">Tümü</option></select></label>
+    <label>Model <select id="fMd"><option value="">Tümü</option></select></label>
+    <label class="ck"><input type="checkbox" id="fAll"> Tüm doğrulanmış satıcıları göster</label>
+    <span class="sp"></span><button class="xls" data-t="saticilar" hidden>Excel'e aktar</button>
+  </div>
+  <table class="stack" id="tSat"></table>
+</section>
+<section class="sec" id="benzer">
+  <h2>Rakip markaların çok satanları arasında en benzer ürünler</h2>
+  <p class="sub">Nike, Adidas, Puma, Skechers, Inditex ve Bershka'nın üç pazaryerindeki çok satan listelerinden, görsel benzerliğe (CLIP modeli) göre sıralanmıştır. Kartlar rakip ilana gider.</p>
+  <div class="bar2">
+    <label>Model <select id="sMd"><option value="">Tümü</option></select></label>
+    <label>Marka <select id="sBr"><option value="">Tümü</option></select></label>
+    <label>Model başına <select id="sK"><option>3</option><option selected>5</option><option>8</option></select></label>
+    <span class="sp"></span><button class="xls" data-t="benzer" hidden>Excel'e aktar</button>
+  </div>
+  <div id="simList"></div>
+</section>
+<section class="sec" id="olasi">
+  <h2>Olası eşleşmeler</h2>
+  <p class="sub">İsim ve renkle bulunan ama barkodla doğrulanamayan ilanlar. Uyarılara ve sayılara dahil edilmedi.</p>
+  <details><summary id="olasiSum">Listeyi aç</summary><table class="stack" id="tOl"></table></details>
+</section>
+<section class="sec" id="yontem">
+  <h2>Yöntem ve sınırlar</h2>
+  <div class="meth">
+    <div><h3>Kapsam</h3>10 pilot model; Trendyol, Hepsiburada ve N11'deki herkese açık sayfalar. Amazon bu pilotta yok; resmi API ile sonra eklenecek. Karşılaştırma model düzeyinde, beden ayrımı yok.</div>
+    <div><h3>Referans fiyat</h3>reebok.com.tr XML feed'indeki web, uygulama ve indirimli fiyatların en düşüğü. Pazaryeri fiyatı ilandaki son (sepet) fiyattır.</div>
+    <div><h3>Eşleştirme</h3>Uyarılar yalnızca barkod veya ürün kodu birebir tutan ilanlardan üretilir. Ad ve renkle bulunanlar "olası" olarak ayrı tutulur.</div>
+    <div><h3>Yetkili satıcılar</h3>Trendyol ve Hepsiburada: FLO, İnstreet, Reebok. N11: FLO, İnstreet. Büyük-küçük harf farkı yok sayılır.</div>
+    <div><h3>Görsel benzerlik</h3>Reebok ürününün 4 görselinden en iyi eşleşeni kullanılır. Rakip adında farklı renk geçerse puan düşürülür; adında renk yazmayan ilanlarda bu çalışmaz, bu yüzden bazı kartlarda renk tutmayabilir.</div>
+    <div><h3>Bilinen zayıflıklar</h3>Bents Teddy montta peluş doku yakalanamıyor, şişme montlar öne çıkıyor. Court Clean listesine bir beyaz ayakkabı karışmış. Sonraki adımda renk görselden okunacak.</div>
+  </div>
+</section>
+<footer id="foot">Kaynak: pazaryeri ilan sayfaları ve reebok.com.tr ürün feed'i.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https?:\/\//.test(String(u||""))?esc(u):"";
+const MK={trendyol:"Trendyol",hepsiburada:"Hepsiburada",n11:"N11"};
+const tl=v=>v==null||v===""?"–":Number(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺";
+const tl0=v=>v==null||v===""?"–":Number(v).toLocaleString("tr-TR",{maximumFractionDigits:0})+" ₺";
+const pc=v=>v==null||v===""?"–":(v>0?"+":"")+Number(v).toLocaleString("tr-TR",{maximumFractionDigits:1})+"%";
+let D=null,M={},dl=null,tables={};
+const nm=sku=>M[sku]?.kisa||(M[sku]?.title||sku).replace(/^Reebok\s+/i,"");
+const img=(f,alt)=>f?`<img src="${esc(f)}" alt="${esc(alt)}" loading="lazy">`:`<div class="noimg">görsel yok</div>`;
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+
+function head(){
+  const s=D.summary,found=s.filter(r=>r.durum==="bulundu"),ok=found.filter(r=>r.buybox_yetkili).length;
+  const cheap=D.sellers.filter(r=>r.yetkiliden_ucuz);
+  const uniq=new Set(cheap.map(r=>r.pazaryeri+"|"+r.satici+"|"+r.conf_sku)).size;
+  const worst=cheap.reduce((m,r)=>r.yetkiliye_fark_yuzde<(m?.yetkiliye_fark_yuzde??0)?r:m,null);
+  const auth=D.sellers.filter(r=>r.yetkili_satici&&r.fark_yuzde!=null).map(r=>r.fark_yuzde).sort((a,b)=>a-b);
+  const med=auth.length?auth[Math.floor(auth.length/2)]:null;
+  const dt=D.priceDate.split("-").reverse().join(".");
+  $("kick").textContent=`Reebok · Pazaryeri rekabet analizi · Pilot 1 · ${dt}`;
+  $("lede").textContent=`10 pilot modeli Trendyol, Hepsiburada ve N11'de taradık. ${found.length} model-pazaryeri ikilisinin ${ok} tanesinde buy-box yetkili satıcıda. Asıl risk Club C Revenge: üç pazaryerinde de buy-box yetkisiz satıcıda ve Trendyol'da fiyat yetkili satıcının yarısına iniyor.`;
+  $("figs").innerHTML=[
+    ["key",worst?pc(worst.yetkiliye_fark_yuzde):"–",worst?`En derin fiyat kırma: ${esc(worst.satici)}, ${esc(nm(worst.conf_sku))}, ${MK[worst.pazaryeri]||""}`:"Yok"],
+    ["",`${ok}/${found.length}`,"Buy-box yetkili satıcıda (model × pazaryeri)"],
+    ["",String(uniq),"Yetkili fiyatın altında satan yetkisiz satıcı ilanı"],
+    ["",pc(med),"Yetkili satıcıların fiyatı, feed fiyatına göre (medyan)"]
+  ].map(([c,n,l])=>`<div class="fig ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const rows=s.filter(r=>r.yetkiliden_ucuz_satici_sayisi>0).sort((a,b)=>a.en_ucuz_yetkisiz_fark_yuzde-b.en_ucuz_yetkisiz_fark_yuzde);
+  const mx=Math.max(...rows.map(r=>-r.en_ucuz_yetkisiz_fark_yuzde),1);
+  $("bars").innerHTML=rows.map(r=>`<div class="bar"><div class="lb"><b>${esc(nm(r.conf_sku))}</b><span>${MK[r.pazaryeri]} · ${r.yetkiliden_ucuz_satici_sayisi} satıcı</span></div><div class="tr"><div class="fl" style="width:${(-r.en_ucuz_yetkisiz_fark_yuzde/mx*100).toFixed(1)}%"></div></div><div class="v">${pc(r.en_ucuz_yetkisiz_fark_yuzde)}</div></div>`).join("")||`<p class="sub">Yetkili fiyatın altında satan yetkisiz satıcı yok.</p>`;
+  $("foot").textContent=`Kaynak: pazaryeri ilan sayfaları (${dt}) ve reebok.com.tr ürün feed'i. Hazırlanma: ${D.generated}.`;
+}
+
+function durum(){
+  const mks=["trendyol","hepsiburada","n11"],by={};
+  D.summary.forEach(r=>by[r.conf_sku+"|"+r.pazaryeri]=r);
+  const cell=r=>{
+    if(!r)return"–";
+    if(r.durum!=="bulundu")return`<span class="pill wa">${r.durum==="bulunamadi"?"bulunamadı":"sadece olası eşleşme"}</span>`;
+    return`<div class="bb"><span class="pill ${r.buybox_yetkili?"ok":"no"}">${esc(r.buybox_satici||"?")}</span> <b style="display:inline">${tl(r.buybox_fiyat)}</b>
+    <div class="m-mut">${r.yetkiliden_ucuz_satici_sayisi?`<span class="red">${r.yetkiliden_ucuz_satici_sayisi} yetkisiz ucuz, en dip ${pc(r.en_ucuz_yetkisiz_fark_yuzde)}</span>`:"yetkisiz ucuz yok"} · ${r.yetkili_en_dusuk==null?"<b>yetkili satıcı yok</b>":"yetkili min "+tl(r.yetkili_en_dusuk)}</div></div>`};
+  const sk=[...new Set(D.summary.map(r=>r.conf_sku))].sort((a,b)=>{const f=x=>D.summary.filter(r=>r.conf_sku===x).reduce((s,r)=>s+(r.yetkiliden_ucuz_satici_sayisi||0)+(r.buybox_yetkili===false?5:0),0);return f(b)-f(a)});
+  $("tDurum").innerHTML=`<thead><tr><th>Model</th>${mks.map(m=>`<th>${MK[m]}</th>`).join("")}</tr></thead><tbody>`+sk.map(k=>`<tr id="m-${k.slice(-9)}"><td><div class="mdl">${img(M[k]?.img,nm(k))}<div><b>${esc(nm(k))}</b><div class="m-mut">Feed fiyatı ${tl(M[k]?.ref_price)}</div></div></div></td>${mks.map(m=>`<td>${cell(by[k+"|"+m])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  tables.durum={name:"buybox_durumu",cols:["Model","Pazaryeri","Durum","Buy-box satıcı","Buy-box yetkili","Buy-box fiyat","Yetkili en düşük","Yetkiliden ucuz satıcı","En dip fark %","Feed fiyatı"],
+    rows:D.summary.map(r=>[nm(r.conf_sku),MK[r.pazaryeri],r.durum,r.buybox_satici,r.buybox_yetkili==null?"":r.buybox_yetkili?"evet":"hayır",r.buybox_fiyat,r.yetkili_en_dusuk,r.yetkiliden_ucuz_satici_sayisi,r.en_ucuz_yetkisiz_fark_yuzde,r.referans_fiyat])};
+}
+
+function sat(){
+  const mk=$("fMk").value,md=$("fMd").value,all=$("fAll").checked;
+  let rows=D.sellers.filter(r=>(!mk||r.pazaryeri===mk)&&(!md||r.conf_sku===md)&&(all||r.yetkiliden_ucuz));
+  rows.sort((a,b)=>(a.yetkiliye_fark_yuzde??99)-(b.yetkiliye_fark_yuzde??99));
+  $("hSat").textContent=all?"Barkodla doğrulanmış tüm satıcılar":"Yetkili fiyatın altında satan satıcılar";
+  const H=["Model","Pazaryeri","Satıcı","Yetkili","Buy-box","Fiyat","Yetkili en düşük","Yetkiliye fark","Feed'e fark","İlan"];
+  $("tSat").innerHTML=rows.length?`<thead><tr>${H.map((h,i)=>`<th class="${i>=5&&i<=8?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>`+rows.map(r=>`<tr><td>${esc(nm(r.conf_sku))}</td><td>${MK[r.pazaryeri]}</td><td><b>${esc(r.satici)}</b></td><td>${r.yetkili_satici?'<span class="pill ok">evet</span>':'<span class="pill no">hayır</span>'}</td><td>${r.buybox?'<span class="pill wa">buy-box</span>':""}</td><td class="n">${tl(r.son_fiyat)}</td><td class="n">${tl(r.yetkili_min_fiyat)}</td><td class="n ${r.yetkiliden_ucuz?"red":""}">${pc(r.yetkiliye_fark_yuzde)}</td><td class="n">${pc(r.fark_yuzde)}</td><td>${safe(r.ilan_url)?`<a href="${safe(r.ilan_url)}" target="_blank" rel="noopener">ilanı aç</a>`:""}</td></tr>`).join("")+"</tbody>":`<tbody><tr><td>Bu seçimle sonuç yok.</td></tr></tbody>`;
+  tables.saticilar={name:"saticilar",cols:["Model","Pazaryeri","Satıcı","Yetkili","Buy-box","Fiyat","Yetkili en düşük","Yetkiliye fark %","Feed fiyatı","Feed'e fark %","İlan başlığı","İlan"],
+    rows:rows.map(r=>[nm(r.conf_sku),MK[r.pazaryeri],r.satici,r.yetkili_satici?"evet":"hayır",r.buybox?"evet":"",r.son_fiyat,r.yetkili_min_fiyat,r.yetkiliye_fark_yuzde,r.referans_fiyat,r.fark_yuzde,r.ilan_basligi,r.ilan_url])};
+}
+
+function benzer(){
+  const md=$("sMd").value,br=$("sBr").value,k=+$("sK").value,g={};
+  D.similar.filter(r=>(!md||r.conf_sku===md)&&(!br||r.rakip_marka===br)).forEach(r=>(g[r.conf_sku]||=[]).push(r));
+  const flat=[];
+  const order=D.models.map(m=>m.conf_sku).filter(s=>g[s]);
+  $("simList").innerHTML=order.map(s=>{const l=g[s].sort((a,b)=>b.benzerlik-a.benzerlik).slice(0,k);flat.push(...l);
+    return`<div class="sim" id="b-${s.slice(-9)}"><div class="ours">${img(M[s]?.img,nm(s))}<b>${esc(nm(s))}</b><span class="m-mut">Feed fiyatı ${tl(M[s]?.ref_price)}</span></div><div class="rv">${l.map(r=>`<a class="rc" ${safe(r.rakip_url)?`href="${safe(r.rakip_url)}" target="_blank" rel="noopener"`:""}>${img(r.img,r.rakip_urun)}<div class="t">${esc(r.rakip_urun)}</div><div><b>${esc(r.rakip_marka)}</b> · ${MK[r.pazaryeri]||""}</div><div>${tl0(r.rakip_fiyat)} <span class="m-mut">(${pc(r.fiyat_farki_yuzde)})</span></div><div class="sc">Benzerlik ${Math.round(r.benzerlik*100)}</div><div class="m-mut">Çok satan #${r.cok_satan_sirasi??"–"}${r.degerlendirme?` · ${r.degerlendirme} değerlendirme`:""}</div></a>`).join("")}</div></div>`}).join("")||`<p class="sub">Bu seçimle sonuç yok.</p>`;
+  tables.benzer={name:"benzer_rakipler",cols:["Reebok model","Feed fiyatı","Pazaryeri","Rakip marka","Rakip ürün","Rakip fiyat","Fiyat farkı %","Benzerlik","Çok satan sırası","Değerlendirme","Link"],
+    rows:flat.map(r=>[nm(r.conf_sku),M[r.conf_sku]?.ref_price,MK[r.pazaryeri],r.rakip_marka,r.rakip_urun,r.rakip_fiyat,r.fiyat_farki_yuzde,r.benzerlik,r.cok_satan_sirasi,r.degerlendirme,r.rakip_url])};
+}
+
+function olasi(){
+  const rows=D.possible;
+  $("olasiSum").textContent=`Listeyi aç (${rows.length} ilan)`;
+  $("tOl").innerHTML=`<thead><tr><th>Model</th><th>Pazaryeri</th><th>İlan başlığı</th><th>Satıcı</th><th class="n">Fiyat</th><th>İlan</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${esc(nm(r.conf_sku))}</td><td>${MK[r.pazaryeri]}</td><td>${esc(r.ilan_basligi)}</td><td>${esc(r.satici)}</td><td class="n">${tl(r.son_fiyat)}</td><td>${safe(r.ilan_url)?`<a href="${safe(r.ilan_url)}" target="_blank" rel="noopener">aç</a>`:""}</td></tr>`).join("")+"</tbody>";
+}
+
+async function xls(key){
+  const t=tables[key];if(!t||!dl)return;
+  const cell=v=>typeof v==="number"&&isFinite(v)?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell><Data ss:Type="String">${esc(v??"")}</Data></Cell>`;
+  const xml=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="${esc(t.name).slice(0,30)}"><Table><Row>${t.cols.map(cell).join("")}</Row>${t.rows.map(r=>`<Row>${r.map(cell).join("")}</Row>`).join("")}</Table></Worksheet></Workbook>`;
+  try{await dl.save({filename:`${t.name}_${D.priceDate}.xls`,data:new Blob([xml],{type:"application/vnd.ms-excel"})});toast("Excel dosyası kaydedildi")}catch(e){toast("Dosya kaydedilmedi")}
+}
+
+function fill(id,vals){$(id).innerHTML+=vals.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")}
+
+async function start(){
+  try{
+    const r=await fetch("data.json");D=await r.json();
+  }catch(e){$("lede").textContent="Veri yüklenemedi. Sayfayı yenileyin.";return}
+  D.models.forEach(m=>M[m.conf_sku]=m);
+  head();durum();
+  fill("fMk",Object.entries(MK));fill("fMd",D.models.map(m=>[m.conf_sku,nm(m.conf_sku)]));fill("sMd",D.models.map(m=>[m.conf_sku,nm(m.conf_sku)]));
+  fill("sBr",[...new Set(D.similar.map(r=>r.rakip_marka))].sort().map(b=>[b,b]));
+  ["fMk","fMd","fAll"].forEach(i=>$(i).addEventListener("change",sat));
+  ["sMd","sBr","sK"].forEach(i=>$(i).addEventListener("change",benzer));
+  sat();benzer();olasi();
+  document.addEventListener("click",e=>{const b=e.target.closest("button.xls");if(b)xls(b.dataset.t)});
+  addEventListener("claude:export",e=>{e.detail.setRows("#tSat",tables.saticilar.rows.map(r=>Object.fromEntries(tables.saticilar.cols.map((c,i)=>[c,String(r[i]??"")]))))});
+  try{dl=await window.claude?.use?.("downloads");}catch(e){dl=null}
+  if(dl)document.querySelectorAll("button.xls").forEach(b=>b.hidden=false);
+}
+start();
+}
+</script>
+</body>
+</html>
