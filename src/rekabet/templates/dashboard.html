@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reebok Rekabet Analizi</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb; --accent:#1f4fd8;
+          --good:#127a43; --goodbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; --warn:#9a6700; --warnbg:#fff6db; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .meta { color:var(--muted); font-size:12px; }
+  header .reports { margin-left:auto; font-size:12px; }
+  header .reports a { color:var(--accent); margin-left:8px; }
+  nav { display:flex; gap:4px; padding:0 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:12px 14px; font:inherit; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  nav button.active { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  .filters { display:flex; gap:12px; padding:12px 24px; flex-wrap:wrap; align-items:center; }
+  .filters label { font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+  select, input[type=search] { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  main { padding:0 24px 32px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .v { font-size:26px; font-weight:650; margin-top:4px; }
+  .kpi .l { color:var(--muted); font-size:12px; }
+  .kpi .s { color:var(--muted); font-size:12px; margin-top:2px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin:0; padding:12px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
+  .card h2 .sp { flex:1; }
+  .tablewrap { overflow:auto; max-height:70vh; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; }
+  th { position:sticky; top:0; background:#fafbfc; font-size:12px; color:var(--muted); font-weight:600; cursor:pointer; user-select:none; z-index:1; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:#f8fafc; }
+  .thumb { width:44px; height:44px; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:6px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .ok { background:var(--goodbg); color:var(--good); } .no { background:var(--badbg); color:var(--bad); } .warn { background:var(--warnbg); color:var(--warn); }
+  .cell .p { font-weight:600; } .cell .sub { color:var(--muted); font-size:12px; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  .btn:hover { border-color:var(--accent); color:var(--accent); }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .simgrid { display:grid; grid-template-columns:200px 1fr; gap:16px; padding:16px; border-bottom:1px solid var(--line); }
+  .simgrid:last-child { border-bottom:0; }
+  .ours img { width:100%; height:180px; object-fit:contain; background:#fff; border:2px solid var(--accent); border-radius:8px; }
+  .rivals { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .rival { border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; }
+  .rival img { width:100%; height:140px; object-fit:contain; background:#fff; border-radius:6px; }
+  .rival .t { height:34px; overflow:hidden; margin:4px 0; }
+  .muted { color:var(--muted); }
+  .empty { padding:24px; color:var(--muted); text-align:center; }
+  .toggle { font-size:12px; display:flex; gap:6px; align-items:center; color:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reebok Rekabet Analizi</h1>
+  <div class="meta" id="meta"></div>
+  <div class="reports" id="reports"></div>
+</header>
+<nav id="tabs">
+  <button data-tab="overview" class="active">Genel Bakış</button>
+  <button data-tab="sellers">Satıcılar ve Fiyatlar</button>
+  <button data-tab="similar">Benzer Rakipler</button>
+  <button data-tab="history">Geçmiş</button>
+  <button data-tab="possible">Olası Eşleşmeler</button>
+</nav>
+<div class="filters">
+  <label>Pazaryeri <select id="fMk"><option value="">Tümü</option></select></label>
+  <label>Kategori <select id="fCat"><option value="">Tümü</option></select></label>
+  <label>Model <select id="fModel"><option value="">Tümü</option></select></label>
+  <label><input type="search" id="fText" placeholder="Ara: ürün, satıcı, marka"></label>
+</div>
+<main id="main"></main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const MK = { trendyol:"Trendyol", hepsiburada:"Hepsiburada", n11:"N11", amazon:"Amazon" };
+const fmt = v => v == null || v === "" ? "–" : Number(v).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " ₺";
+const pct = v => v == null || v === "" ? "–" : (v > 0 ? "+" : "") + Number(v).toLocaleString("tr-TR", {maximumFractionDigits:1}) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const modelOf = Object.fromEntries((DATA.models||[]).map(m => [m.conf_sku, m]));
+const short = sku => (modelOf[sku]?.title || sku).replace(/^Reebok\s+/i, "");
+let state = { tab:"overview", mk:"", cat:"", model:"", text:"", onlyUnauth:false, onlyCheap:true, sort:{} };
+
+// ---------- filtreler ----------
+function initFilters() {
+  const mks = [...new Set([...(DATA.summary||[]), ...(DATA.similar||[])].map(r => r.pazaryeri).filter(Boolean))];
+  fMk.innerHTML += mks.map(m => `<option value="${m}">${MK[m]||m}</option>`).join("");
+  const cats = [...new Set((DATA.models||[]).map(m => m.category).filter(Boolean))].sort();
+  fCat.innerHTML += cats.map(c => `<option>${esc(c)}</option>`).join("");
+  fModel.innerHTML += (DATA.models||[]).map(m => `<option value="${m.conf_sku}">${esc(short(m.conf_sku))}</option>`).join("");
+  for (const [el, k] of [[fMk,"mk"],[fCat,"cat"],[fModel,"model"]]) el.onchange = () => { state[k] = el.value; render(); };
+  fText.oninput = () => { state.text = fText.value.toLocaleLowerCase("tr"); render(); };
+  tabs.onclick = e => { const t = e.target.dataset.tab; if (!t) return; state.tab = t;
+    [...tabs.children].forEach(b => b.classList.toggle("active", b.dataset.tab === t)); render(); };
+}
+function pass(r) {
+  if (state.mk && r.pazaryeri && r.pazaryeri !== state.mk) return false;
+  if (state.model && r.conf_sku !== state.model) return false;
+  if (state.cat && modelOf[r.conf_sku]?.category !== state.cat) return false;
+  if (state.text && !Object.values(r).join(" ").toLocaleLowerCase("tr").includes(state.text)) return false;
+  return true;
+}
+
+// ---------- tablo yardımcıları ----------
+let lastTable = { cols:[], rows:[], name:"tablo" };
+function table(cols, rows, name, opts={}) {
+  const key = name; const s = state.sort[key];
+  if (s) rows = [...rows].sort((a,b) => { const x=a[s.k], y=b[s.k];
+    if (x==null) return 1; if (y==null) return -1; return (x>y?1:x<y?-1:0) * s.d; });
+  lastTable = { cols, rows, name };
+  if (!rows.length) return `<div class="empty">Bu filtrelerle sonuç yok.</div>`;
+  const head = cols.map(c => `<th class="${c.num?"num":""}" data-sort="${c.k}" data-table="${key}">${c.t}${s&&s.k===c.k?(s.d>0?" ▲":" ▼"):""}</th>`).join("");
+  const body = rows.map(r => `<tr class="${opts.click?"click":""}" ${opts.click?`data-sku="${r.conf_sku}"`:""}>` +
+    cols.map(c => `<td class="${c.num?"num":""}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join("") + "</tr>").join("");
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+document.addEventListener("click", e => {
+  const th = e.target.closest("th[data-sort]");
+  if (th) { const t = th.dataset.table, k = th.dataset.sort, cur = state.sort[t];
+    state.sort[t] = { k, d: cur && cur.k === k ? -cur.d : 1 }; render(); return; }
+  const tr = e.target.closest("tr[data-sku]");
+  if (tr && !e.target.closest("a")) { state.model = tr.dataset.sku; fModel.value = state.model; state.tab = "sellers";
+    [...tabs.children].forEach(b => b.classList.toggle("active", b.dataset.tab === "sellers")); render(); }
+  if (e.target.id === "export") exportXls();
+});
+
+// ---------- Excel'e aktar (filtrelenmiş tablo) ----------
+function exportXls() {
+  const { cols, rows, name } = lastTable;
+  const cell = (v) => typeof v === "number" ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>`
+                                         : `<Cell><Data ss:Type="String">${esc(v ?? "")}</Data></Cell>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Worksheet ss:Name="${esc(name).slice(0,30)}"><Table>
+<Row>${cols.map(c => cell(c.t)).join("")}</Row>
+${rows.map(r => `<Row>${cols.map(c => cell(c.x ? c.x(r[c.k], r) : r[c.k])).join("")}</Row>`).join("\n")}
+</Table></Worksheet></Workbook>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([xml], { type:"application/vnd.ms-excel" }));
+  a.download = `${name}_${DATA.priceDate}.xls`; a.click(); URL.revokeObjectURL(a.href);
+}
+const exportBtn = `<button class="btn" id="export" title="Ekrandaki filtrelenmiş tabloyu Excel'e aktarır">Excel'e aktar</button>`;
+
+// ---------- sekmeler ----------
+function overview() {
+  const sum = (DATA.summary||[]).filter(pass);
+  const found = sum.filter(r => r.durum === "bulundu");
+  const bbOk = found.filter(r => r.buybox_yetkili === true).length;
+  const cheap = (DATA.sellers||[]).filter(pass).filter(r => r.yetkiliden_ucuz);
+  const cheapSellers = new Set(cheap.map(r => r.pazaryeri + "|" + r.satici + "|" + r.conf_sku)).size;
+  const worst = cheap.reduce((m, r) => r.yetkiliye_fark_yuzde < (m?.yetkiliye_fark_yuzde ?? 0) ? r : m, null);
+  const models = [...new Set(sum.map(r => r.conf_sku))];
+  const mks = [...new Set(sum.map(r => r.pazaryeri))];
+  const kpis = `<div class="kpis">
+    <div class="kpi"><div class="l">Takip edilen model</div><div class="v">${models.length}</div><div class="s">${mks.length} pazaryeri</div></div>
+    <div class="kpi"><div class="l">Buy-box yetkili satıcıda</div><div class="v">${bbOk} / ${found.length}</div><div class="s">model × pazaryeri</div></div>
+    <div class="kpi"><div class="l">Yetkili fiyatın altında satan yetkisiz satıcı</div><div class="v" style="color:${cheapSellers?"var(--bad)":"var(--good)"}">${cheapSellers}</div><div class="s">satıcı × model × pazaryeri</div></div>
+    <div class="kpi"><div class="l">En büyük fiyat kırma</div><div class="v">${worst ? pct(worst.yetkiliye_fark_yuzde) : "–"}</div><div class="s">${worst ? esc(worst.satici) + " · " + esc(short(worst.conf_sku)) + " · " + (MK[worst.pazaryeri]||"") : "yok"}</div></div>
+  </div>`;
+  const byKey = Object.fromEntries(sum.map(r => [r.conf_sku + "|" + r.pazaryeri, r]));
+  const cellOf = r => {
+    if (!r) return `<span class="muted">–</span>`;
+    if (r.durum !== "bulundu") return `<span class="badge warn">${r.durum === "bulunamadi" ? "bulunamadı" : "sadece olası"}</span>`;
+    const b = r.buybox_yetkili ? "ok" : "no";
+    return `<div class="cell"><span class="badge ${b}">${esc(r.buybox_satici || "?")}</span> <span class="p">${fmt(r.buybox_fiyat)}</span>
+      <div class="sub">${r.yetkiliden_ucuz_satici_sayisi ? `<b style="color:var(--bad)">${r.yetkiliden_ucuz_satici_sayisi} yetkisiz ucuz</b> · en dip ${pct(r.en_ucuz_yetkisiz_fark_yuzde)}` : "yetkisiz ucuz yok"} · ${r.yetkili_en_dusuk == null ? "<b>yetkili satıcı yok</b>" : "yetkili min " + fmt(r.yetkili_en_dusuk)}</div></div>`;
+  };
+  const rows = models.map(sku => ({ conf_sku: sku, ...Object.fromEntries(mks.map(m => [m, byKey[sku + "|" + m]])) }));
+  const cols = [
+    { t:"", k:"conf_sku", f:(v) => `<img class="thumb" src="${esc(modelOf[v]?.gorsel)}" loading="lazy">`, x:() => "" },
+    { t:"Model", k:"conf_sku", f:(v) => `<b>${esc(short(v))}</b><div class="sub muted">Referans ${fmt(modelOf[v]?.ref_price)} · stok ${modelOf[v]?.total_qty ?? "–"}</div>`, x:(v) => short(v) },
+    ...mks.map(m => ({ t:(MK[m]||m) + " · buy-box", k:m, f:(v) => cellOf(v),
+      x:(v) => v ? `${v.buybox_satici || ""} ${v.buybox_fiyat ?? ""} (${v.buybox_yetkili ? "yetkili" : "yetkisiz"}; ${v.yetkiliden_ucuz_satici_sayisi || 0} yetkisiz ucuz)` : "" })),
+  ];
+  return kpis + `<div class="card"><h2>Model × pazaryeri durumu <span class="muted" style="font-weight:400">· satıra tıklayınca satıcı detayı açılır</span><span class="sp"></span>${exportBtn}</h2>${table(cols, rows, "genel_bakis", {click:true})}</div>`;
+}
+
+function sellers() {
+  let rows = (DATA.sellers||[]).filter(pass);
+  if (state.onlyUnauth) rows = rows.filter(r => !r.yetkili_satici);
+  if (state.onlyCheap) rows = rows.filter(r => r.yetkiliden_ucuz);
+  const yes = (v, good) => v ? `<span class="badge ${good?"ok":"no"}">evet</span>` : `<span class="muted">hayır</span>`;
+  const cols = [
+    { t:"Model", k:"conf_sku", f:v => esc(short(v)), x:v => short(v) },
+    { t:"Pazaryeri", k:"pazaryeri", f:v => MK[v]||v },
+    { t:"Satıcı", k:"satici", f:(v,r) => `<b>${esc(v)}</b>` },
+    { t:"Yetkili", k:"yetkili_satici", f:v => yes(v, true), x:v => v ? "evet" : "hayır" },
+    { t:"Buy-box", k:"buybox", f:v => v ? `<span class="badge warn">buy-box</span>` : "", x:v => v ? "evet" : "" },
+    { t:"Son fiyat", k:"son_fiyat", num:true, f:fmt },
+    { t:"Yetkili en düşük", k:"yetkili_min_fiyat", num:true, f:fmt },
+    { t:"Yetkiliye fark", k:"yetkiliye_fark_yuzde", num:true, f:(v,r) => `<span style="color:${r.yetkiliden_ucuz?"var(--bad)":"inherit"}">${pct(v)}</span>` },
+    { t:"Feed fiyatı", k:"referans_fiyat", num:true, f:fmt },
+    { t:"Feed'e fark", k:"fark_yuzde", num:true, f:pct },
+    { t:"İlan", k:"ilan_url", f:(v,r) => `<a href="${esc(v)}" target="_blank" title="${esc(r.ilan_basligi)}">aç ↗</a>` },
+  ];
+  const tg = (k, label) => `<label class="toggle"><input type="checkbox" ${state[k]?"checked":""} onchange="state.${k}=this.checked;render()"> ${label}</label>`;
+  return `<div class="card"><h2>Satıcılar (barkodla doğrulanmış ilanlar) <span class="sp"></span>${tg("onlyCheap","Sadece yetkili fiyatın altındakiler")} ${tg("onlyUnauth","Sadece yetkisiz satıcılar")} ${exportBtn}</h2>${table(cols, rows, "saticilar")}</div>`;
+}
+
+function similar() {
+  const rows = (DATA.similar||[]).filter(pass);
+  if (!rows.length) return `<div class="card"><div class="empty">Henüz benzer rakip verisi yok. <code>python -m rekabet.competitors</code> çalıştırın.</div></div>`;
+  const brands = [...new Set(rows.map(r => r.rakip_marka))].sort();
+  const bsel = `<label class="toggle">Marka <select onchange="state.brand=this.value;render()"><option value="">Tümü</option>${brands.map(b => `<option ${state.brand===b?"selected":""}>${esc(b)}</option>`).join("")}</select></label>`;
+  const k = state.topk || 5;
+  const ksel = `<label class="toggle">Model başına <select onchange="state.topk=+this.value;render()">${[3,5,10].map(n => `<option ${n===k?"selected":""}>${n}</option>`).join("")}</select></label>`;
+  const groups = {};
+  rows.filter(r => !state.brand || r.rakip_marka === state.brand).forEach(r => (groups[r.conf_sku] ||= []).push(r));
+  const flat = [];
+  const html = Object.entries(groups).map(([sku, list]) => {
+    list = list.sort((a,b) => b.benzerlik - a.benzerlik).slice(0, k); flat.push(...list);
+    const m = modelOf[sku] || {};
+    return `<div class="simgrid"><div class="ours"><img src="${esc(m.gorsel || list[0].reebok_gorsel)}" loading="lazy">
+      <div style="margin-top:6px"><b>${esc(short(sku))}</b><div class="muted">Referans ${fmt(m.ref_price)}</div></div></div>
+      <div class="rivals">${list.map(r => `<a class="rival" href="${esc(r.rakip_url)}" target="_blank" style="color:inherit;text-decoration:none">
+        <img src="${esc(r.rakip_gorsel)}" loading="lazy"><div class="t">${esc(r.rakip_urun)}</div>
+        <div><b>${esc(r.rakip_marka)}</b> · ${MK[r.pazaryeri]||r.pazaryeri}</div>
+        <div><b>${fmt(r.rakip_fiyat)}</b> <span class="muted">(${pct(r.fiyat_farki_yuzde)})</span></div>
+        <div class="muted">Benzerlik ${(r.benzerlik*100).toFixed(0)} · çok satan #${r.cok_satan_sirasi ?? "–"}</div></a>`).join("")}</div></div>`;
+  }).join("");
+  lastTable = { name:"benzer_rakipler", rows: flat, cols: [
+    { t:"Reebok model", k:"conf_sku", x:v => short(v) }, { t:"Referans fiyat", k:"referans_fiyat" },
+    { t:"Pazaryeri", k:"pazaryeri" }, { t:"Rakip marka", k:"rakip_marka" }, { t:"Rakip ürün", k:"rakip_urun" },
+    { t:"Rakip fiyat", k:"rakip_fiyat" }, { t:"Fiyat farkı %", k:"fiyat_farki_yuzde" }, { t:"Benzerlik", k:"benzerlik" },
+    { t:"Çok satan sırası", k:"cok_satan_sirasi" }, { t:"Değerlendirme", k:"degerlendirme" }, { t:"Link", k:"rakip_url" } ] };
+  return `<div class="card"><h2>Rakip çok satanlar arasında görsel olarak en benzer ürünler <span class="sp"></span>${bsel} ${ksel} ${exportBtn}</h2>${html}</div>`;
+}
+
+function history() {
+  const rows = (DATA.history||[]).filter(pass);
+  const dates = [...new Set(rows.map(r => r.tarih))].sort();
+  const keyed = {};
+  rows.forEach(r => { const k = r.conf_sku + "|" + r.pazaryeri; (keyed[k] ||= { conf_sku:r.conf_sku, pazaryeri:r.pazaryeri })[r.tarih] = r; });
+  const cols = [
+    { t:"Model", k:"conf_sku", f:v => esc(short(v)), x:v => short(v) }, { t:"Pazaryeri", k:"pazaryeri", f:v => MK[v]||v },
+    ...dates.map(d => ({ t:d.split("-").reverse().join("."), k:d,
+      f:v => v ? `<span class="badge ${v.buybox_yetkili?"ok":"no"}">${esc(v.buybox_satici||"?")}</span> ${fmt(v.buybox_fiyat)}` : "–",
+      x:v => v ? `${v.buybox_satici} ${v.buybox_fiyat}` : "" })),
+  ];
+  return `<div class="card"><h2>Buy-box geçmişi (her çalıştırmada bir sütun eklenir)<span class="sp"></span>${exportBtn}</h2>${table(cols, Object.values(keyed), "gecmis")}</div>`;
+}
+
+function possible() {
+  const rows = (DATA.possible||[]).filter(pass);
+  const cols = [
+    { t:"Model", k:"conf_sku", f:v => esc(short(v)), x:v => short(v) }, { t:"Pazaryeri", k:"pazaryeri", f:v => MK[v]||v },
+    { t:"İlan başlığı", k:"ilan_basligi" }, { t:"Satıcı", k:"satici" }, { t:"Fiyat", k:"son_fiyat", num:true, f:fmt },
+    { t:"İlan", k:"ilan_url", f:v => `<a href="${esc(v)}" target="_blank">aç ↗</a>` },
+  ];
+  return `<div class="card"><h2>Olası eşleşmeler (barkodla doğrulanamadı; uyarılara dahil değil)<span class="sp"></span>${exportBtn}</h2>${table(cols, rows, "olasi_eslesmeler")}</div>`;
+}
+
+function render() {
+  main.innerHTML = ({ overview, sellers, similar, history, possible })[state.tab]();
+}
+
+meta.textContent = `Fiyat verisi: ${DATA.priceDate.split("-").reverse().join(".")} · Oluşturuldu: ${DATA.generated}`;
+reports.innerHTML = (DATA.reports||[]).slice(0,4).map(r => `<a href="${encodeURIComponent(r)}">${esc(r)}</a>`).join("");
+initFilters(); render();
+</script>
+</body>
+</html>

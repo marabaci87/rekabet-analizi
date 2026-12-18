@@ -33,6 +33,10 @@ Tek tek çalıştırmak için (klasörde, `.venv\Scripts\activate` sonrası, `se
 - `python -m rekabet.prices` — pazaryeri taraması (`--marketplace trendyol --limit 2` ile deneme)
 - `python -m rekabet.competitors` — rakip çok satanlar + görsel benzerlik (`--skip-scrape` ile sadece benzerlik)
 - `python -m rekabet.report` — son taramadan fiyat raporunu yeniden üretir
+- `python -m rekabet.dashboard --open` — dashboard'u üretir ve tarayıcıda açar
+
+## Sadece dashboard'u yenilemek
+`dashboard_ac.bat` tarama yapmadan son verilerle dashboard'u üretip açar.
 
 ## Amazon
 Amazon.com.tr otomatik sayfa erişimine izin vermediği için şimdilik kapsam dışında. Resmi yol Amazon'un
@@ -42,4 +46,4 @@ Amazon.com.tr otomatik sayfa erişimine izin vermediği için şimdilik kapsam d
 1. Feed okuma ve pilot seçimi — `python -m rekabet.feed`  ✅
 2. Pazaryeri fiyat/satıcı taraması — `python -m rekabet.prices` (Trendyol, Hepsiburada, N11)  ✅
 3. Görsel benzerlik — `python -m rekabet.competitors` (CLIP modeli bilgisayarda yerel çalışır)  ✅
-4. Dashboard ve Excel — yakında
+4. Dashboard — `python -m rekabet.dashboard --open` → `outputs/dashboard.html` (her tabloda "Excel'e aktar")  ✅
