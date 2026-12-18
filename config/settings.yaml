@@ -13,6 +13,12 @@ pilot_files:
 # Amazon şimdilik kapalı: otomatik erişime izin vermiyor (bkz. README)
 marketplaces: [trendyol, hepsiburada, n11]
 
+# Yöntem 2 (görsel benzerlik)
+similarity:
+  bestseller_top_n: 20      # her aramada alınacak en çok satan ürün sayısı
+  top_k: 5                  # her Reebok modeli için raporlanacak en benzer rakip sayısı
+  min_score: 0.0            # bu benzerlik skorunun altındakiler raporlanmaz (0-1)
+
 paths:
   raw: data/raw
   processed: data/processed

@@ -31,6 +31,8 @@ ve raporun "Tarama Kaydi" sayfasında `blocked` olarak görünür.
 Tek tek çalıştırmak için (klasörde, `.venv\Scripts\activate` sonrası, `set PYTHONPATH=src`):
 - `python -m rekabet.feed` — feed'i indirir, kapsamdaki modelleri seçer
 - `python -m rekabet.prices` — pazaryeri taraması (`--marketplace trendyol --limit 2` ile deneme)
+- `python -m rekabet.competitors` — rakip çok satanlar + görsel benzerlik (`--skip-scrape` ile sadece benzerlik)
+- `python -m rekabet.report` — son taramadan fiyat raporunu yeniden üretir
 
 ## Amazon
 Amazon.com.tr otomatik sayfa erişimine izin vermediği için şimdilik kapsam dışında. Resmi yol Amazon'un
@@ -39,5 +41,5 @@ Amazon.com.tr otomatik sayfa erişimine izin vermediği için şimdilik kapsam d
 ## Adımlar
 1. Feed okuma ve pilot seçimi — `python -m rekabet.feed`  ✅
 2. Pazaryeri fiyat/satıcı taraması — `python -m rekabet.prices` (Trendyol, Hepsiburada, N11)  ✅
-3. Görsel benzerlik — yakında
+3. Görsel benzerlik — `python -m rekabet.competitors` (CLIP modeli bilgisayarda yerel çalışır)  ✅
 4. Dashboard ve Excel — yakında

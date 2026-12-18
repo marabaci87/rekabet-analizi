@@ -4,3 +4,7 @@ openpyxl>=3.1
 requests>=2.31
 playwright>=1.45
 pytest>=8.0
+numpy>=1.26
+pillow>=10.0
+torch>=2.2
+transformers>=4.40
